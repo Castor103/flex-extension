@@ -10,7 +10,8 @@
       class_param_month_need_worktime_left_time: 'p.f42e1j4',    // 월 기준 근무시간까지 남은 시간 (예: -48:03)
       //class_param_workpage_view_type: '.c-bHdqUR > *',
       // 보기 전환이 탭에서 드롭다운으로 변경. 첫 번째 버튼이 보기 선택
-      class_param_workpage_view_type: 'div.lh75e40 > button:first-child [data-part="inner-content"]',    // workpageViewType : 주기, 월, 주
+      //class_param_workpage_view_type: 'div.lh75e40 > button:first-child [data-part="inner-content"]',
+      class_param_workpage_view_type: 'div._1okdeqo0 > button:first-child [data-part="inner-content"]',    // workpageViewType : 주기, 월, 주
       
       //class_param_work_status: 'div.c-gzEFDl > *',      // 현재 근무 상태: 근무중, 휴게중, ...
       //class_param_work_time: 'div.c-klJrXp',
@@ -24,44 +25,56 @@
       //class_param_get_day_and_holiday_parent: 'c-bElvsc',
       class_param_get_day_and_holiday_parent: 'section.c-krCgSO > div.c-lldrJN div.c-gNZGXI div.c-dNTXeN',
       //class_param_get_day_and_holiday_child: 'c-bElvsc-fmLUio-colorType-holiday',
-      class_param_get_day_and_holiday_child: '_1cjlabr2',        // 토, 일, 공휴일 날짜 색상
+      //class_param_get_day_and_holiday_child: '_1cjlabr2',
+      class_param_get_day_and_holiday_child: '_1pbcpmj2',        // 토, 일, 공휴일 날짜 색상
       
       class_param_wait_for_section_element: 'section[data-scope="page"][data-part="content"]',
       //class_param_all_day_divs: 'div.c-hzjAHE',
       //class_param_all_day_divs: 'section.c-krCgSO > div.c-lldrJN div.c-gNZGXI div.c-fJRAUt',
-      class_param_all_day_divs: 'section.c-krCgSO div.c-gNZGXI > div._1wdpmls1',   // 주기 일자 칸 (날짜 + 요일)
+      //class_param_all_day_divs: 'section.c-krCgSO div.c-gNZGXI > div._1wdpmls1',
+      class_param_all_day_divs: 'div._1wdpmls5 > div._1wdpmls1',   // 주기 일자 칸 (날짜 + 요일)
       //class_param_all_day_divs: 'section.c-krCgSO > div.c-lldrJN > div.c-gNZGXI',
-      class_param_day_divs_except_head_row: 'c-bxtDoy',
+      //class_param_day_divs_except_head_row: 'c-bxtDoy',
+      class_param_day_divs_except_head_row: '_7ur5uz0',          // 주기 근무 기록 헤더 행
       //class_param_vacation_button: 'div[type="button"].c-drVVmS-lgczji-color-purple',
       //class_param_vacation_button: 'div[type="button"].c-drVVmS-lgczji-color-purple',
       //class_param_vacation_button: 'div[type="button"].c-ciGsq-lgczji-color-purple',
-      class_param_vacation_button: 'div[type="button"].c-iyXem-bstzIN-color-purple',
-      // 주기 일별 근무 기록 행. 첫 행(c-bxtDoy)은 헤더
-      class_param_leave_day_divs: 'section.c-krCgSO section._1kn9v00 > div._1kn9v01 > div.c-hzjAHE',
+      //class_param_vacation_button: 'div[type="button"].c-iyXem-bstzIN-color-purple',
+      class_param_vacation_button: 'div[type="button"]._1ygilexk',   // 주기 보라색(휴가) 막대
+      // 주기 일별 근무 기록 행. 첫 행(_7ur5uz0)은 헤더
+      //class_param_leave_day_divs: 'section.c-krCgSO section._1kn9v00 > div._1kn9v01 > div.c-hzjAHE',
+      class_param_leave_day_divs: 'section._1kn9v00 > div._1kn9v01 > div._1kn9v02',
       
       
       
       // 주기에서 일별 div 바로 상위 section.
       //class_param_get_leave_day_array_at_month_parent: 'section.c-eqXmhd',
-      class_param_get_leave_day_array_at_month_parent: 'section.c-pwDdi div.c-diSwZh > div.c-hygrTj',
+      //class_param_get_leave_day_array_at_month_parent: 'section.c-pwDdi div.c-diSwZh > div.c-hygrTj',
+      class_param_get_leave_day_array_at_month_parent: 'section._11ksz3e0 > div._11ksz3e8',   // 월 달력 칸
       //class_param_get_leave_day_array_at_month_parent: 'section.c-krCgSO div.c-lldrJN > div.c-dNTXeN',
 
       //class_param_get_leave_day_array_at_month_child: 'header.c-eRtORt',
-      class_param_get_leave_day_array_at_month_child: 'header.c-eRtORt:not(.c-eRtORt-jjNddC-isWithinIntervalOfInterest-false)',
-      class_param_get_leave_day_array_at_month_child_header: 'header.c-eRtORt',
-      class_param_get_leave_day_array_at_month_child_include: 'c-eRtORt-jjNddC-isWithinIntervalOfInterest-false',
+      //class_param_get_leave_day_array_at_month_child: 'header.c-eRtORt:not(.c-eRtORt-jjNddC-isWithinIntervalOfInterest-false)',
+      class_param_get_leave_day_array_at_month_child: 'header._11ksz3eb:not(._11ksz3ec)',
+      //class_param_get_leave_day_array_at_month_child_header: 'header.c-eRtORt',
+      class_param_get_leave_day_array_at_month_child_header: 'header._11ksz3eb',
+      //class_param_get_leave_day_array_at_month_child_include: 'c-eRtORt-jjNddC-isWithinIntervalOfInterest-false',
+      class_param_get_leave_day_array_at_month_child_include: '_11ksz3ec',   // 조회 월 밖의 날짜 칸
 
       //class_param_get_leave_day_array_at_month_leave: '.c-czhgvJ > .c-dYCejv > div[type="button"].c-iUgzqv-lgczji-color-purple',
       //class_param_get_leave_day_array_at_month_leave: '.c-czhgvJ > .c-dYCejv > div[type="button"].c-iUgzqv-bstzIN-color-purple',
       //class_param_get_leave_day_array_at_month_leave: '.c-czhgvJ > .c-dYCejv > div[type="button"][class*="-color-purple"]',
-      class_param_get_leave_day_array_at_month_leave: '.c-czhgvJ > ._11ksz3e6 > div[type="button"][class*="-color-purple"]',
-      class_param_month_day_number: '._1cjlabr6',               // 월 달력 칸의 날짜 숫자
+      //class_param_get_leave_day_array_at_month_leave: '.c-czhgvJ > ._11ksz3e6 > div[type="button"][class*="-color-purple"]',
+      class_param_get_leave_day_array_at_month_leave: '._11ksz3e6 > div[type="button"].zkm3bce',   // 월 보라색(휴가) 일정
+      //class_param_month_day_number: '._1cjlabr6',
+      class_param_month_day_number: '._1pbcpmj6',               // 월 달력 칸의 날짜 숫자
       //class_param_get_duration: 'button.c-hTuUst',
       class_param_get_duration: 'button._1r4xlq50',              // 조회 기간 (예: 2026. 11. 1 – 11. 30)
       class_param_count_element_button: 'div[type="button"]',
       //class_param_get_day_and_holiday_at_month_weekday: '.c-ezanJe-fmLUio-isHoliday-true',
       //class_param_get_day_and_holiday_at_month_weekday: '.c-bElvsc-fmLUio-colorType-holiday',
-      class_param_get_day_and_holiday_at_month_weekday: '._1cjlabr2',
+      //class_param_get_day_and_holiday_at_month_weekday: '._1cjlabr2',
+      class_param_get_day_and_holiday_at_month_weekday: '._1pbcpmj2',
       
       // 상태, 설정 등 전역으로 필요한 것들
     }
