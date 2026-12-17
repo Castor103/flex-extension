@@ -12,13 +12,24 @@
       // 보기 전환이 탭에서 드롭다운으로 변경. 첫 번째 버튼이 보기 선택
       //class_param_workpage_view_type: 'div.lh75e40 > button:first-child [data-part="inner-content"]',
       class_param_workpage_view_type: 'div._1okdeqo0 > button:first-child [data-part="inner-content"]',    // workpageViewType : 주기, 월, 주
-      
+      // flex 언어 설정(한국어, 영어)마다 다른 보기 이름을 한국어 이름으로 변환
+      label_workpage_view_type: {
+        주기: ['주기', 'Periodic'],
+        월: ['월', 'Monthly'],
+        주: ['주', 'Weekly'],
+      },
+
       //class_param_work_status: 'div.c-gzEFDl > *',      // 현재 근무 상태: 근무중, 휴게중, ...
       //class_param_work_time: 'div.c-klJrXp',
       //class_param_work_time_side: 'div.c-kIJHMp',      // 위젯이 사이드바로 이동하면서 사라짐
       // 근무 상태 위젯이 사이드바 헤더로 이동. 텍스트도 '근무 중' / '휴게 중' 처럼 공백 포함으로 변경됨
       class_param_work_status: 'div.wy66fg3',            // 현재 근무 상태: 근무 중, 휴게 중, ...
       class_param_work_time: 'div.wy66fg4 time',         // <time datetime="P0Y0M0DT5H18M0S">5시간 18분</time>
+      // flex 언어 설정(한국어, 영어)마다 다른 근무 상태 문구를 '근무중', '휴게중'으로 변환. 공백은 무시하고 비교
+      label_work_status: {
+        근무중: ['근무 중', 'Working'],
+        휴게중: ['휴게 중', 'On rest'],
+      },
       
       // 토, 일, 공휴일 검색용 클래스 필터값
       //class_param_get_day_and_holiday_parent: 'c-lldrJN',
@@ -92,8 +103,6 @@
 
   function fetchDataFunction() {
     waitForSectionElement().then(() => {
-      console.log(`rawData: ${document.documentElement.outerHTML}`);
-
       // 진입 확인용 총 근무 시간
       const totalWorkDoneTime = getElementsWithClass(window.myCropPlugin.class_param_total_workdone_time)
 
@@ -101,8 +110,11 @@
         //
         return
       } else {
-        // workpageViewType : 주기, 월, 주
-        const workpageViewType = getElementsInnerTextWithClass(window.myCropPlugin.class_param_workpage_view_type)
+        // workpageViewType : 주기, 월, 주 (영어 설정의 Periodic, Monthly, Weekly도 한국어 이름으로 변환)
+        const workpageViewType = toKoreanLabel(
+          getElementsInnerTextWithClass(window.myCropPlugin.class_param_workpage_view_type),
+          window.myCropPlugin.label_workpage_view_type,
+        )
 
         const calculate_flex_worktime_mode = true
 
@@ -116,10 +128,14 @@
   }
 })();
 
+// 조회 기간 문자열에서 시작 연, 월 추출. flex 언어 설정에 따른 두 형식 지원
+//
+// - 한국어: "2026. 12. 1 – 12. 31"
+// - 영어: "Dec 1 – Dec 31, 2026"
 function getYearMonthFromDuration(input_text) {
   const match = input_text.match(/(\d{4})\.\s*(\d{1,2})\.\s*\d{1,2}/);
 
-  if (!match) return { year: 0, month: 0 };
+  if (!match) return getYearMonthFromEnglishDuration(input_text);
 
   const year = parseInt(match[1], 10);
   const month = parseInt(match[2], 10);
@@ -127,18 +143,34 @@ function getYearMonthFromDuration(input_text) {
   return { year, month };
 }
 
+// 영어 조회 기간의 첫 월 약어와 연도 추출
+function getYearMonthFromEnglishDuration(input_text) {
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const match = input_text.match(/^([A-Z][a-z]{2}).*?(\d{4})/);
+  const month = match ? monthNames.indexOf(match[1]) + 1 : 0;
+
+  if (month === 0) return { year: 0, month: 0 };
+
+  return { year: parseInt(match[2], 10), month };
+}
+
 function getData(calculate_flex_worktime_mode, workpageViewType) {
   const updateTime = new Date().toISOString()
 
   const totalWorkDoneTime = getElementsWithClass(window.myCropPlugin.class_param_total_workdone_time)
   const monthWorkLeftTime = getElementsWithClass(window.myCropPlugin.class_param_month_need_worktime_left_time)
-  
+  // 남은 시간은 총 근무시간보다 늦게 그려지므로 아직 없으면 이번 실행 생략. 2초 뒤 재주입 때 다시 계산
+  if (monthWorkLeftTime === 'N/A') return undefined
+
   //console.log(`totalWorkDoneTime: ${totalWorkDoneTime}`);
   //console.log(`monthWorkLeftTime: ${monthWorkLeftTime}`);
 
   // 현재 근무 상태 = 근무중, 휴게중, ...
-  // flex UI 변경으로 '근무 중'처럼 공백이 들어오므로 제거 후 비교한다.
-  const workStatus = getElementsWithClass(window.myCropPlugin.class_param_work_status).replace(/\s+/g, '')
+  // flex UI 변경으로 '근무 중'처럼 공백이 들어오고 영어 설정에서는 'Working'으로 표시되므로 한국어 이름으로 변환 후 비교
+  const workStatus = toKoreanLabel(
+    getElementsWithClass(window.myCropPlugin.class_param_work_status),
+    window.myCropPlugin.label_work_status,
+  )
 
   let leaveDays = 0
   let numberUnuseLeaveDay = 0
@@ -183,10 +215,9 @@ function getData(calculate_flex_worktime_mode, workpageViewType) {
 
     // 평일에 해당하는 공휴일 계산
     weekdayHolidays = findObj.childObj.filter((day) => {
-      // 요일 데이터
-      const dayOfWeek = day.slice(-1) // 마지막 문자 추출 (예: "수", "토")
+      // 요일 데이터: 마지막 문자(예: "수", "토", "Sat")는 flex 언어 설정마다 달라 날짜 숫자로 요일 계산
       // 평일 요일만 포함 ("월", "화", "수", "목", "금")
-      return ['월', '화', '수', '목', '금'].includes(dayOfWeek)
+      return isWeekdayInCurrentMonth(day)
     })
 
     const result = calculateMonthlyWeekdaysAndEffectiveDays(weekdayHolidays)
@@ -214,10 +245,9 @@ function getData(calculate_flex_worktime_mode, workpageViewType) {
 
     //평일에 해당하는 공휴일 계산
     weekdayHolidays = findObj.childObj.filter((day) => {
-      // 요일 데이터
-      const dayOfWeek = day.slice(-1) // 마지막 문자 추출 (예: "수", "토")
+      // 요일 데이터: 마지막 문자(예: "수", "토", "Sat")는 flex 언어 설정마다 달라 날짜 숫자로 요일 계산
       // 평일 요일만 포함 ("월", "화", "수", "목", "금")
-      return ['월', '화', '수', '목', '금'].includes(dayOfWeek)
+      return isWeekdayInCurrentMonth(day)
     })
 
     const result = calculateMonthlyWeekdaysAndEffectiveDays(weekdayHolidays)
@@ -378,17 +408,8 @@ function calculateMonthlyWeekdaysAndEffectiveDays(holidays) {
     if (dayOfWeek >= 1 && dayOfWeek <= 5) {
       totalWeekdays++ // 총 평일 수 증가
 
-      // 공휴일 확인
-      const holidayFound = holidays.some((holiday) => {
-        const [holidayDay, holidayDayOfWeek] = [
-          parseInt(holiday),
-          holiday.slice(-1),
-        ]
-        return (
-          holidayDay === day &&
-          ['월', '화', '수', '목', '금'].includes(holidayDayOfWeek)
-        )
-      })
+      // 공휴일 확인. day가 이미 평일이므로 언어마다 다른 요일 글자 없이 날짜만 비교
+      const holidayFound = holidays.some((holiday) => parseInt(holiday, 10) === day)
 
       if (!holidayFound) {
         // 공휴일이 아니라면 유효한 평일로 계산
@@ -775,6 +796,17 @@ function getElementsInnerTextWithClass(findTargetClassName) {
   }
 }
 
+// flex 언어 설정마다 다른 화면 문구를 labelMap의 한국어 이름으로 변환. 목록에 없으면 공백만 뺀 원문 반환
+function toKoreanLabel(text, labelMap) {
+  const removeSpace = (value) => value.replace(/\s+/g, '')
+  const target = removeSpace(text)
+  const koreanLabel = Object.keys(labelMap).find((key) =>
+    labelMap[key].some((label) => removeSpace(label) === target),
+  )
+
+  return koreanLabel || target
+}
+
 function countElementsWithClass(findTargetClassName) {
   // 모든 div 태그를 가져옴
   const allDivs = document.querySelectorAll(window.myCropPlugin.class_param_count_element_button)
@@ -914,6 +946,13 @@ function isWeekend(year, month, day) {
     type, // "Weekend" 또는 "Weekday"
     day: days[dayOfWeek], // "일", "월", ..., "토"
   }
+}
+
+// 일자 문자열(예: "25금", "25Fri")의 날짜 숫자로 이번 달 평일 여부 확인
+function isWeekdayInCurrentMonth(dayText) {
+  const today = new Date()
+
+  return isWeekend(today.getFullYear(), today.getMonth() + 1, parseInt(dayText, 10)).type === 'Weekday'
 }
 
 // element 생성

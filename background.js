@@ -16,9 +16,14 @@ function calculateStart() {
 function checkTabInfo() {
   const targetUrl = 'https://flex.team/time-tracking/my-work-record'
   chrome.tabs.query({}, (tabs) => {
-    const matchingTabs = tabs.filter(
-      (tab) => tab.url && tab.url.includes(targetUrl),
-    )
+    // 쿼리(?date= 등)는 허용하고 구성원 근무(/my-work-record/members) 같은 하위 경로는 제외
+    const matchingTabs = tabs.filter((tab) => {
+      if (!tab.url) return false
+
+      const url = new URL(tab.url)
+
+      return url.origin + url.pathname === targetUrl
+    })
     if (matchingTabs.length > 0) {
       matchingTabs.forEach((tab) => {
         chrome.scripting.executeScript({
